@@ -1,3 +1,5 @@
+[![ITAR S3 Golden Path DevSecOps](https://github.com/rfeatherstone-remote-engineer/itar-s3-golden-path/actions/workflows/devsecops-pipeline.yml/badge.svg)](https://github.com/rfeatherstone-remote-engineer/itar-s3-golden-path/actions/workflows/devsecops-pipeline.yml)
+
 # ITAR S3 Golden Path (`itar-s3-golden-path`)
 
 Hardened AWS S3 Terraform baseline engineered for **ITAR (22 CFR 120–130)**, **NIST SP 800-171**, and **CMMC Level 2** Controlled Unclassified Information (CUI) storage.
