@@ -20,11 +20,7 @@ jobs:
           terraform init -backend=false
           terraform validate
       - name: Run Checkov IaC Scan
-        uses: bridgecrewio/checkov-action@v12
-        with:
-          directory: .
-          framework: terraform
-          soft_fail: true
+        run: pip install -q checkov && checkov -d . --framework terraform --soft-fail
       - name: Run Trivy Config Scan
         uses: aquasecurity/trivy-action@0.28.0
         with:
