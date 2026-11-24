@@ -7,6 +7,7 @@ resource "aws_s3_bucket_versioning" "itar_vault" {
   bucket = aws_s3_bucket.itar_vault.id
   versioning_configuration {
     status = "Enabled"
+    filter {}
   }
 }
 
