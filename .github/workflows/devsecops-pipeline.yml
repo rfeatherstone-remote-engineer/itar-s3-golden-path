@@ -22,7 +22,7 @@ jobs:
       - name: Run Checkov IaC Scan
         run: pip install -q checkov && checkov -d . --framework terraform --soft-fail
       - name: Run Trivy Config Scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@master
         with:
           scan-type: config
           scan-ref: .
