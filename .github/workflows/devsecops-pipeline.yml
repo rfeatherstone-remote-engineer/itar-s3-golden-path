@@ -1,0 +1,41 @@
+name: ITAR S3 Golden Path DevSecOps
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  iac-security-and-provenance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Terraform Format & Validate
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+      - name: Generate SHA256SUMS & SPDX SBOM
+        run: |
+          sha256sum *.tf > SHA256SUMS
+          python3 -c 'import json,glob; d={"spdxVersion":"SPDX-2.3","name":"itar-s3-golden-path","packages":[{"name":f} for f in sorted(glob.glob("*.tf"))]}; open("sbom.spdx.json","w").write(json.dumps(d,indent=2))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: itar-provenance
+          path: |
+            SHA256SUMS
+            sbom.spdx.json

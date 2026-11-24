@@ -1,0 +1,18 @@
+# Terraform local state & cache
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+
+# Supply-chain provenance artifacts
+SHA256SUMS
+sbom.spdx.json
+
+# OS & editor artifacts
+.DS_Store
+__pycache__/
+*.pyc
