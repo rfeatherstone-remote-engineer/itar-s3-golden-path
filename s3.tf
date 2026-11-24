@@ -7,7 +7,6 @@ resource "aws_s3_bucket_versioning" "itar_vault" {
   bucket = aws_s3_bucket.itar_vault.id
   versioning_configuration {
     status = "Enabled"
-    filter {}
   }
 }
 
@@ -44,6 +43,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "itar_vault" {
   bucket = aws_s3_bucket.itar_vault.id
   rule {
     id     = "itar-archive-and-abort"
+    filter {}
     status = "Enabled"
     abort_incomplete_multipart_upload {
       days_after_initiation = 7
