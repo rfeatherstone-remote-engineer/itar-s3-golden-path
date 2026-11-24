@@ -1,21 +1,41 @@
-[![ITAR S3 Golden Path DevSecOps](https://github.com/rfeatherstone-remote-engineer/itar-s3-golden-path/actions/workflows/devsecops-pipeline.yml/badge.svg)](https://github.com/rfeatherstone-remote-engineer/itar-s3-golden-path/actions/workflows/devsecops-pipeline.yml)
+[![ITAR S3 Golden Path CI](https://github.com/rfeatherstone-remote-engineer/itar-s3-golden-path/actions/workflows/devsecops-pipeline.yml/badge.svg)](https://github.com/rfeatherstone-remote-engineer/itar-s3-golden-path/actions/workflows/devsecops-pipeline.yml)
 
-# ITAR S3 Golden Path (`itar-s3-golden-path`)
+# ITAR / CMMC Level 2 Compliant S3 Storage Module ("Golden Path")
 
-Hardened AWS S3 Terraform baseline engineered for **ITAR (22 CFR 120–130)**, **NIST SP 800-171**, and **CMMC Level 2** Controlled Unclassified Information (CUI) storage.
+Production-hardened Terraform baseline enforcing **ITAR (22 CFR 120–130)**, **NIST SP 800-171**, and **CMMC Level 2** guardrails for Controlled Unclassified Information (CUI).
 
-## Key Security Controls
-* **Immutable Retention:** S3 Object Lock in `COMPLIANCE` mode (`1,825` days / 5-year audit retention) with mandatory versioning.
-* **US-Person ABAC Guardrail:** Bucket policy explicitly denies any request where `aws:PrincipalTag/USPerson != "true"`.
-* **VPC Endpoint Perimeter:** Restricts S3 API traffic exclusively to `aws:SourceVpce` (`vpce-0123456789abcdef0`).
-* **Anti-ClickOps Protection:** `ForbidManualStateMutation` IAM policy blocks manual console/CLI changes to Object Lock, versioning, encryption, and public access settings.
-* **Sovereign Encryption & Logging:** Enforces TLS-only transport (`aws:SecureTransport`), Customer Managed Key (CMK) KMS encryption with annual rotation, and dedicated server access logging.
+## Compliance Control Matrix
 
-## Offline Validation
-```bash
-terraform fmt -check -recursive
-terraform init -backend=false
-terraform validate
+| Control Domain | Regulatory Citation | Enforced Terraform Guardrail |
+| :--- | :--- | :--- |
+| **Encryption at Rest** | NIST 800-171 3.13.11 | Dedicated CMK KMS (`enable_key_rotation = true`) + Bucket Keys |
+| **WORM Immutability** | ITAR / CMMC AU.L2-3.3.8 | S3 Object Lock (`COMPLIANCE` mode, `1,825` days / 5 years) |
+| **Sovereign ABAC & VPC** | 22 CFR 120.50 / AC.L2-3.1.3 | Deny `USPerson != "true"` + Deny non-VPC Endpoint (`aws:SourceVpce`) |
+| **Anti-ClickOps** | CM.L2-3.4.2 / SOX 404 | `ForbidManualStateMutation` IAM policy + offline CI gates |
+
+## Architecture Overview
+
+```text
++-------------------------------------------------------------------+
+
+| Authorized Terraform CI Role (Anti-ClickOps + USPerson=true ABAC) |
++---------------------------------+---------------------------------+
+                                  | TLS 1.2+ & VPC Endpoint Only
+                                  v
++-------------------------------------------------------------------+
+
+| Primary ITAR/CUI Vault (aws_s3_bucket.itar_vault)                 |
+|  * CMK KMS Encryption + Annual Rotation + S3 Bucket Key           |
+|  * S3 Object Lock (COMPLIANCE Mode, 1,825 Days / 5 Years)         |
+|  * 100% Public Access Block + Versioning Enabled                  |
++---------------------------------+---------------------------------+
+                                  | Server Access Logs
+                                  v
++-------------------------------------------------------------------+
+
+| Centralized Audit Log Bucket (aws_s3_bucket.access_logs)          |
+|  * AES256 Server-Side Encryption + Versioning + Public Block      |
++-------------------------------------------------------------------+
 ```
 
 ## License
